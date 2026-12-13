@@ -75,7 +75,7 @@ cp backend/.env.example backend/.env   # fill in your secrets
 # 2. Run everything
 docker compose up --build
 
-# 3. Open http://localhost:5173
+# 3. Open http://localhost
 ```
 
 ## Email Verification Flow
@@ -110,6 +110,21 @@ Configure `FRONTEND_URL` and the `SMTP_*` variables in `backend/.env` before tes
 | **Rate limiting** | `@nestjs/throttler` — 10 req/min per endpoint. |
 | **Audit** | Every signup, login, logout, refresh, OAuth attempt logged with IP + user agent. |
 | **Headers** | Helmet CSP, CORS whitelist, correlation IDs for tracing. |
+
+---
+
+## Hosted Security Test Results
+
+The following checks were run against the hosted deployment on December 13, 2026. They exercise specific attack cases; this is a record of those test runs, not a comprehensive security audit or a guarantee about future deployments.
+
+| Test | Attack type | Observed result | Evidence |
+|---|---|---|---|
+| 1. Login lockout | Credential brute force / repeated password guessing | **PASS** — three incorrect passwords returned 401; the next request returned 401 with a 15-minute account-lockout message. | [Test script](test/01_login_lockout_test.sh) · [Saved output](test/logs/lockout_test_results_20261213_205239.log) |
+| 2. JWT tampering | Privilege escalation by changing a signed token's role from `USER` to `ADMIN` | **PASS** — the modified token was rejected with 401 at the protected users endpoint. The no-cookie control also returned 401. | [Test script](test/02_jwt_tamper_test.sh) · observed in the test run; output was not saved to a report file |
+| 3. Refresh-token reuse | Replay of a refresh token after rotation | **PASS** — first use returned 201; replay of that same token returned 401. The rotated test session was logged out. | [Test script](test/03_refresh_token_reuse_test.sh) · observed in the test run; output was not saved to a report file |
+| 4. OAuth state forgery | CSRF against the Google OAuth callback using forged or missing `state` | **PASS** — both requests without the matching auth-request cookie returned 400. | [Test script](test/04_oauth_state_csrf_test.sh) · observed in the test run; output was not saved to a report file |
+
+Tests 5–10 in [`test/README.md`](test/README.md) have not been included here because their hosted results have not been recorded in this README.
 
 ---
 

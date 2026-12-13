@@ -4,3 +4,4 @@ dist/
 frontend/dist
 .vscode
 gitignore
+hide/*
