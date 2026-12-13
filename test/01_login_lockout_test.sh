@@ -4,7 +4,7 @@
 # Proves: 3 failed attempts -> 15 min lockout.
 # =============================================================
 
-### ---- CONFIG: EDIT THESE ---------------------------------
+# ---- CONFIG: EDIT THESE ---------------------------------
 BASE_URL="https://secure-logy-dm.polandcentral.cloudapp.azure.com"   # no trailing slash
 LOGIN_PATH="/api/auth/login"
 TEST_EMAIL="test@gmail.com"      # an existing, real account
